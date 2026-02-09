@@ -204,6 +204,70 @@ This project follows the Spec-Driven Development approach with specifications in
 
 ## Deployment
 
+### Kubernetes Deployment (Recommended for Production-like Environments)
+
+The Todo AI Chatbot can be deployed to a Kubernetes cluster using Helm charts. This approach provides scalability, reliability, and production-ready features.
+
+#### Prerequisites
+- Docker Desktop with Kubernetes enabled OR Minikube
+- Helm 3.x
+- kubectl
+- Access to a PostgreSQL database (e.g., Neon Serverless)
+- OpenAI API key
+
+#### Quick Start with Minikube
+
+1. Start Minikube:
+```bash
+minikube start
+```
+
+2. Configure Docker to use Minikube's container registry:
+```bash
+eval $(minikube docker-env)
+```
+
+3. Build Docker images:
+```bash
+# Build frontend image
+docker build -f docker/frontend/Dockerfile -t todo-frontend:latest .
+
+# Build backend image
+docker build -f docker/backend/Dockerfile -t todo-backend:latest .
+```
+
+4. Create secrets for sensitive data:
+```bash
+kubectl create namespace todo-chatbot
+
+kubectl create secret generic todo-app-secrets \
+  --from-literal=database-url="postgresql://username:password@your-postgres-host:5432/database-name" \
+  --from-literal=openai-api-key="your-openai-api-key" \
+  --namespace todo-chatbot
+```
+
+5. Deploy using Helm:
+```bash
+helm install todo-chatbot helm/todo-chatbot/ \
+  --set backend.env.MCP_SERVER_URL="your-mcp-server-url" \
+  --namespace todo-chatbot
+```
+
+6. Access the application:
+```bash
+minikube service frontend-service --namespace todo-chatbot
+```
+
+#### Production Deployment Considerations
+
+- Use external secret management (HashiCorp Vault, AWS Secrets Manager, etc.)
+- Implement proper resource limits and requests
+- Set up monitoring and logging
+- Configure ingress for external access
+- Implement backup and disaster recovery procedures
+
+For detailed deployment instructions, see the [Kubernetes Deployment Guide](docs/deployment.md).
+
 ### GitHub Pages Deployment
 
 This project is configured to automatically deploy to GitHub Pages when changes are pushed to the main branch. The deployment is handled by the GitHub Actions workflow defined in `.github/workflows/deploy.yml`.

@@ -4,6 +4,7 @@
 # from sqlalchemy.exc import OperationalError
 # from fastapi.middleware.cors import CORSMiddleware
 # import logging
+# from datetime import datetime
 
 # from src.config import settings                        # absolute import
 # from src.database import get_engine, create_db_and_tables
@@ -98,11 +99,20 @@
 #             ) from e
 
 #     # -------------------------------
-#     # Health endpoint
+#     # Health endpoints
 #     # -------------------------------
 #     @app.get("/")
-#     def health():
+#     def root_health():
 #         return {"status": "ok", "service": settings.app_name}
+
+#     @app.get("/health")
+#     def health_check():
+#         return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
+
+#     @app.get("/ready")
+#     def ready_check():
+#         # Add any readiness checks here (e.g., database connectivity)
+#         return {"status": "ready", "timestamp": datetime.utcnow().isoformat()}
 
 #     return app
 
